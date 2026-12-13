@@ -49,6 +49,21 @@ function wam_sanitize_remote_motor( $item ) {
 	);
 }
 
+function wam_get_api_stale_cache( $cache_key ) {
+	$cached = get_transient( $cache_key );
+	if ( is_array( $cached ) ) {
+		return $cached;
+	}
+	$stale = get_transient( $cache_key . '_stale' );
+	return is_array( $stale ) ? $stale : false;
+}
+
+function wam_set_api_cache( $cache_key, $data, $cache_minutes ) {
+	$cache_seconds = $cache_minutes * MINUTE_IN_SECONDS;
+	set_transient( $cache_key, $data, $cache_seconds );
+	set_transient( $cache_key . '_stale', $data, $cache_seconds + ( 5 * MINUTE_IN_SECONDS ) );
+}
+
 function wam_fetch_remote_motors() {
 	$endpoint = trim( (string) get_theme_mod( 'wam_catalog_endpoint', 'https://kreditmotorhonda.tech/api/motors' ) );
 	if ( ! $endpoint || ! wp_http_validate_url( $endpoint ) || 0 !== strpos( $endpoint, 'https://' ) ) {
@@ -63,7 +78,7 @@ function wam_fetch_remote_motors() {
 	$response = wp_remote_get(
 		$endpoint,
 		array(
-			'timeout'             => 5,
+			'timeout'             => 3,
 			'redirection'         => 1,
 			'limit_response_size' => 1048576,
 			'headers'             => array( 'Accept' => 'application/json' ),
@@ -71,20 +86,24 @@ function wam_fetch_remote_motors() {
 		)
 	);
 	if ( is_wp_error( $response ) ) {
-		return $response;
+		$stale = wam_get_api_stale_cache( $cache_key );
+		return false !== $stale ? $stale : $response;
 	}
 	if ( 200 !== wp_remote_retrieve_response_code( $response ) ) {
-		return new WP_Error( 'wam_api_status', __( 'API katalog mengembalikan respons yang tidak berhasil.', 'wijaya-abadi-modern' ) );
+		$stale = wam_get_api_stale_cache( $cache_key );
+		return false !== $stale ? $stale : new WP_Error( 'wam_api_status', __( 'API katalog mengembalikan respons yang tidak berhasil.', 'wijaya-abadi-modern' ) );
 	}
 	$data = json_decode( wp_remote_retrieve_body( $response ), true );
 	if ( ! is_array( $data ) || ( isset( $data['motors'] ) && ! is_array( $data['motors'] ) ) ) {
-		return new WP_Error( 'wam_api_invalid_json', __( 'Format data katalog tidak valid.', 'wijaya-abadi-modern' ) );
+		$stale = wam_get_api_stale_cache( $cache_key );
+		return false !== $stale ? $stale : new WP_Error( 'wam_api_invalid_json', __( 'Format data katalog tidak valid.', 'wijaya-abadi-modern' ) );
 	}
 	if ( isset( $data['motors'] ) ) {
 		$data = $data['motors'];
 	}
 	if ( array_values( $data ) !== $data ) {
-		return new WP_Error( 'wam_api_invalid_list', __( 'API katalog tidak mengembalikan daftar motor.', 'wijaya-abadi-modern' ) );
+		$stale = wam_get_api_stale_cache( $cache_key );
+		return false !== $stale ? $stale : new WP_Error( 'wam_api_invalid_list', __( 'API katalog tidak mengembalikan daftar motor.', 'wijaya-abadi-modern' ) );
 	}
 	$motors = array();
 	foreach ( array_slice( $data, 0, 100 ) as $item ) {
@@ -93,7 +112,7 @@ function wam_fetch_remote_motors() {
 			$motors[] = $motor;
 		}
 	}
-	set_transient( $cache_key, $motors, $cache_minutes * MINUTE_IN_SECONDS );
+	wam_set_api_cache( $cache_key, $motors, $cache_minutes );
 	return $motors;
 }
 
@@ -191,7 +210,7 @@ function wam_fetch_remote_promos() {
 	$response = wp_remote_get(
 		$endpoint,
 		array(
-			'timeout'             => 5,
+			'timeout'             => 3,
 			'redirection'         => 1,
 			'limit_response_size' => 1048576,
 			'headers'             => array( 'Accept' => 'application/json' ),
@@ -199,21 +218,25 @@ function wam_fetch_remote_promos() {
 		)
 	);
 	if ( is_wp_error( $response ) ) {
-		return $response;
+		$stale = wam_get_api_stale_cache( $cache_key );
+		return false !== $stale ? $stale : $response;
 	}
 	if ( 200 !== wp_remote_retrieve_response_code( $response ) ) {
-		return new WP_Error( 'wam_promo_api_status', __( 'API promo mengembalikan respons yang tidak berhasil.', 'wijaya-abadi-modern' ) );
+		$stale = wam_get_api_stale_cache( $cache_key );
+		return false !== $stale ? $stale : new WP_Error( 'wam_promo_api_status', __( 'API promo mengembalikan respons yang tidak berhasil.', 'wijaya-abadi-modern' ) );
 	}
 
 	$data = json_decode( wp_remote_retrieve_body( $response ), true );
 	if ( ! is_array( $data ) ) {
-		return new WP_Error( 'wam_promo_api_invalid_json', __( 'Format data promo tidak valid.', 'wijaya-abadi-modern' ) );
+		$stale = wam_get_api_stale_cache( $cache_key );
+		return false !== $stale ? $stale : new WP_Error( 'wam_promo_api_invalid_json', __( 'Format data promo tidak valid.', 'wijaya-abadi-modern' ) );
 	}
 	if ( isset( $data['promos'] ) ) {
 		$data = $data['promos'];
 	}
 	if ( ! is_array( $data ) || array_values( $data ) !== $data ) {
-		return new WP_Error( 'wam_promo_api_invalid_list', __( 'API promo tidak mengembalikan daftar promo.', 'wijaya-abadi-modern' ) );
+		$stale = wam_get_api_stale_cache( $cache_key );
+		return false !== $stale ? $stale : new WP_Error( 'wam_promo_api_invalid_list', __( 'API promo tidak mengembalikan daftar promo.', 'wijaya-abadi-modern' ) );
 	}
 
 	$parsed_endpoint = wp_parse_url( $endpoint );
@@ -226,7 +249,7 @@ function wam_fetch_remote_promos() {
 		}
 	}
 
-	set_transient( $cache_key, $promos, $cache_minutes * MINUTE_IN_SECONDS );
+	wam_set_api_cache( $cache_key, $promos, $cache_minutes );
 	return $promos;
 }
 
@@ -325,7 +348,7 @@ function wam_fetch_financing_data() {
 	$response = wp_remote_get(
 		$endpoint,
 		array(
-			'timeout'             => 5,
+			'timeout'             => 3,
 			'redirection'         => 1,
 			'limit_response_size' => 2097152,
 			'headers'             => array( 'Accept' => 'application/json' ),
@@ -333,18 +356,21 @@ function wam_fetch_financing_data() {
 		)
 	);
 	if ( is_wp_error( $response ) ) {
-		return $response;
+		$stale = wam_get_api_stale_cache( $cache_key );
+		return false !== $stale ? $stale : $response;
 	}
 	if ( 200 !== wp_remote_retrieve_response_code( $response ) ) {
-		return new WP_Error( 'wam_financing_api_status', __( 'API skema pembiayaan mengembalikan respons yang tidak berhasil.', 'wijaya-abadi-modern' ) );
+		$stale = wam_get_api_stale_cache( $cache_key );
+		return false !== $stale ? $stale : new WP_Error( 'wam_financing_api_status', __( 'API skema pembiayaan mengembalikan respons yang tidak berhasil.', 'wijaya-abadi-modern' ) );
 	}
 
 	$data = json_decode( wp_remote_retrieve_body( $response ), true );
 	$sanitized = wam_sanitize_financing_data( $data );
 	if ( is_wp_error( $sanitized ) ) {
-		return $sanitized;
+		$stale = wam_get_api_stale_cache( $cache_key );
+		return false !== $stale ? $stale : $sanitized;
 	}
-	set_transient( $cache_key, $sanitized, $cache_minutes * MINUTE_IN_SECONDS );
+	wam_set_api_cache( $cache_key, $sanitized, $cache_minutes );
 	return $sanitized;
 }
 

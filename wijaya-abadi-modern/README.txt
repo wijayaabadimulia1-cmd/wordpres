@@ -19,8 +19,8 @@ Catalog and promo integration
 - Active promotions load from https://kreditmotorhonda.tech/api/promos (GET JSON); set the endpoint under Appearance > Customize > Wijaya Abadi — Katalog, Promo & Simulasi.
 - The theme validates and sanitizes returned motor names, prices, categories, and HTTPS image URLs.
 - Promo titles, descriptions, terms, badges, discount labels, and images are validated and sanitized server-side. Promo images are restricted to HTTPS on the configured API host. The server caches API results using the configured cache duration.
-- API requests use a short server-side timeout so a slow remote service cannot stall the WordPress request until PHP's execution limit.
-- If the promo service is unavailable, the page displays a clear status instead of inventing or presenting stale active offers.
+- API requests use a short server-side timeout and briefly serve the last validated response on transient upstream failures, so a slow remote service does not stall the WordPress request or abruptly empty the page.
+- If the promo service is unavailable and no recent validated response is cached, the page displays a clear status instead of inventing a promotion.
 - Responses are cached server-side. When the API is unavailable or returns no usable motors, published WordPress Motor Honda entries are used.
 - WordPress fallback motor entries require a featured image (optional), a category, and a numeric OTR price.
 - API prices are displayed as received; this theme does not calculate or alter catalog prices.
