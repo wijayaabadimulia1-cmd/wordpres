@@ -216,6 +216,7 @@ body:not(.home) .site-header { position: sticky; color: var(--color-black); back
 .social-links a { font-size: 12px; }
 .footer-bottom { border-top: 1px solid rgba(255,255,255,.12); }
 .footer-bottom p { margin: 0; padding-block: 17px; font-size: 11px; }
+.qlwapp { display: none !important; }
 .floating-whatsapp { position: fixed; z-index: 45; right: 22px; bottom: 22px; display: inline-flex; min-height: 54px; align-items: center; gap: 9px; padding: 10px 17px; border-radius: 50px; color: #fff; background: #168b52; box-shadow: 0 8px 25px rgba(0,0,0,.22); font-size: 12px; font-weight: 750; }
 .floating-whatsapp:hover { color: #fff; background: #0e7040; }
 .floating-whatsapp svg { width: 23px; height: 23px; fill: currentColor; }
