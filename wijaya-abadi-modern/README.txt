@@ -7,6 +7,7 @@ Installation
 4. Open Appearance > Customize:
    - Site Identity: set a custom logo if desired; the supplied circular Honda logo is the default.
    - Identitas & Kontak: WhatsApp and phone default to 6282129358899 / 082129358899. Set address, email, description, and social links here; the number can be changed if needed.
+   - Background Website: choose an image from the Media Library for the full-page background. A light overlay keeps text readable.
    - Hero Banner: configure up to three titles, descriptions, and images.
    - Katalog & Simulasi: configure the catalog API, financing schedule API, and response cache.
 5. Assign existing menus under Appearance > Menus (or the Navigation settings screen) to Primary and Footer.

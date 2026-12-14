@@ -80,6 +80,13 @@ add_filter( 'wp_nav_menu_objects', 'wam_fix_legacy_menu_links' );
 function wam_enqueue_assets() {
 	wp_enqueue_style( 'wam-theme', get_stylesheet_uri(), array(), WAM_THEME_VERSION );
 	wp_enqueue_style( 'wam-main', WAM_THEME_URI . '/assets/css/theme.css', array( 'wam-theme' ), WAM_THEME_VERSION );
+	$background_image = esc_url_raw( (string) get_theme_mod( 'wam_site_background_image', 'https://wijayaabadimulia.com/wp-content/uploads/2026/09/homebanner-03072026-062047.webp' ) );
+	if ( $background_image ) {
+		wp_add_inline_style(
+			'wam-main',
+			'body{background-image:linear-gradient(rgba(255,255,255,.84),rgba(255,255,255,.84)),url(' . wp_json_encode( $background_image ) . ');background-position:center top;background-size:cover;background-attachment:fixed;}@media(max-width:720px){body{background-attachment:scroll;}}'
+		);
+	}
 	wp_enqueue_script( 'wam-theme', WAM_THEME_URI . '/assets/js/theme.js', array(), WAM_THEME_VERSION, true );
 	wp_localize_script(
 		'wam-theme',

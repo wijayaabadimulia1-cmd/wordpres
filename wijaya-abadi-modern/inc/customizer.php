@@ -29,6 +29,26 @@ function wam_customize_register( $wp_customize ) {
 		$wp_customize->add_control( $id, array( 'label' => $field[0], 'section' => 'wam_brand', 'type' => ( false !== strpos( $id, 'description' ) || false !== strpos( $id, 'address' ) ) ? 'textarea' : 'text' ) );
 	}
 
+	$wp_customize->add_section( 'wam_background', array( 'title' => __( 'Wijaya Abadi — Background Website', 'wijaya-abadi-modern' ), 'priority' => 31 ) );
+	$wp_customize->add_setting(
+		'wam_site_background_image',
+		array(
+			'default'           => 'https://wijayaabadimulia.com/wp-content/uploads/2026/09/homebanner-03072026-062047.webp',
+			'sanitize_callback' => 'esc_url_raw',
+		)
+	);
+	$wp_customize->add_control(
+		new WP_Customize_Image_Control(
+			$wp_customize,
+			'wam_site_background_image',
+			array(
+				'label'       => __( 'Gambar latar seluruh halaman', 'wijaya-abadi-modern' ),
+				'description' => __( 'Pilih gambar dari Media Library. Lapisan terang menjaga teks tetap mudah dibaca.', 'wijaya-abadi-modern' ),
+				'section'     => 'wam_background',
+			)
+		)
+	);
+
 	$wp_customize->add_section( 'wam_hero', array( 'title' => __( 'Wijaya Abadi — Hero Banner', 'wijaya-abadi-modern' ), 'priority' => 31 ) );
 	for ( $i = 1; $i <= 3; $i++ ) {
 		$wp_customize->add_setting( "wam_hero_{$i}_title", array( 'default' => 1 === $i ? 'RIDE BEYOND THE LIMIT' : '', 'sanitize_callback' => 'sanitize_text_field' ) );
